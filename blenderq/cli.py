@@ -49,8 +49,13 @@ def build_parser():
                    help="resolution percentage for this run only")
     p.add_argument("--frames", default="", metavar="A-B",
                    help="frame range for this run only, e.g. 1-120")
-    p.add_argument("--engine", default="", metavar="NAME",
-                   help="render engine for this run only (e.g. CYCLES, BLENDER_EEVEE_NEXT)")
+    p.add_argument("--engine", default="",
+                   choices=["cycles", "eevee", "workbench", "viewport"],
+                   help="force a render mode for this run: 'cycles' (mark the "
+                        "engine Cycles), 'eevee', 'workbench' (clay: studio light "
+                        "+ cavity), or 'viewport' (OpenGL Viewport Render via "
+                        "xvfb — DOF on; needs xvfb-run). Omit to keep the "
+                        "file's own engine.")
     p.add_argument("--no-mb", action="store_true",
                    help="disable motion blur for this run only")
     p.add_argument("--dry-run", action="store_true",
@@ -81,8 +86,13 @@ def main(argv=None):
         overrides["samples"] = args.samples
     if args.res:
         overrides["res"] = args.res
-    if args.engine:
-        overrides["engine"] = args.engine
+    if args.engine == "viewport":
+        overrides["mode"] = "viewport"
+    elif args.engine == "cycles":
+        overrides["mode"] = "cycles"
+        overrides["mark_engine"] = "1"
+    elif args.engine in ("eevee", "workbench"):
+        overrides["mode"] = args.engine
     if args.no_mb:
         overrides["no_mb"] = "1"
     if args.frames:

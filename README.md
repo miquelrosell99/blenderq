@@ -49,9 +49,15 @@ Interactive keys (TTY mode):
   a crash costs one job, not the queue.
 - **Progress** — parses the worker's render log line by line (`Fra:` /
   `Saved:` markers), so the bar, the frame count and the ETA are real.
-- **Overrides** (`--samples N`, `--res PCT`, `--frames A-B`, `--engine NAME`,
-  `--no-mb`) are passed to an in-subprocess worker that patches the scene
-  after load and before rendering. The file on disk is untouched.
+- **Render modes** (`--engine cycles|eevee|workbench|viewport`) force the
+  mode for this run only. `viewport` is the OpenGL *View → Viewport Render
+  Animation* (solid shading, studio light, cavity, **DOF on**) running on a
+  virtual display (`xvfb-run`, full GUI session headless) — the fastest
+  preview path; `workbench` is the Workbench render engine with the same
+  clay shading. Omit `--engine` to keep each file's own engine.
+- **Overrides** (`--samples N`, `--res PCT`, `--frames A-B`, `--no-mb`)
+  are passed to an in-subprocess worker that patches the scene after load
+  and before rendering. The file on disk is untouched.
 - **Logs** — per-job logs at `<folder>/output/_render_logs/<scene>.log`.
 - **Exit codes** — `0` all jobs done, `1` one or more failed/skipped,
   `2` usage error.

@@ -13,3 +13,12 @@ First public release.
   `--frames A-B`, `--engine`, `--no-mb`. Files on disk untouched.
 - Per-job logs at `<folder>/output/_render_logs/<scene>.log`.
 - Exit codes: 0 all done, 1 some failed/skipped, 2 usage error.
+
+## 1.1.0 — 2026-12-14
+
+- `--engine cycles|eevee|workbench|viewport`: force a render mode per run.
+  `viewport` runs the OpenGL Viewport Render (View menu) headless via
+  xvfb-run with DOF enabled — the preferred fast-preview path; `workbench`
+  uses the Workbench render engine with clay shading (studio light +
+  cavity). GPU rendering preserved (no `--factory-startup`; user prefs
+  supply the compute device).

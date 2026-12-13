@@ -20,29 +20,43 @@ WORKER = r'''
 import bpy, sys
 argv = sys.argv[sys.argv.index("--") + 1:]
 ov = dict(a.split("=", 1) for a in argv)
+mode = ov.get("mode", "")
 try:
     bpy.ops.preferences.addon_enable(module="cycles")
 except Exception:
     pass
+sh = bpy.context.scene.display.shading
+if mode in ("viewport", "workbench"):
+    sh.light = "STUDIO"
+    try: sh.show_cavity = True
+    except Exception: pass
+    if mode == "viewport":
+        sh.use_dof = True
 for sc in bpy.data.scenes:
-    if "samples" in ov and hasattr(sc, "cycles"):
-        sc.cycles.samples = int(ov["samples"])
     if "res" in ov:
         sc.render.resolution_percentage = int(ov["res"])
-    if "engine" in ov:
-        sc.render.engine = ov["engine"]
-    if ov.get("no_mb") == "1":
-        sc.render.use_motion_blur = False
     if "start" in ov:
         sc.frame_start = int(ov["start"])
     if "end" in ov:
         sc.frame_end = int(ov["end"])
-print("BLENDERQ_RANGE %d %d" %
-      (bpy.context.scene.frame_start, bpy.context.scene.frame_end))
+    if mode == "cycles":
+        if ov.get("mark_engine") == "1":
+            sc.render.engine = "CYCLES"
+        if "samples" in ov and hasattr(sc, "cycles"):
+            sc.cycles.samples = int(ov["samples"])
+        if ov.get("no_mb") == "1":
+            sc.render.use_motion_blur = False
+    elif mode == "eevee":
+        sc.render.engine = "BLENDER_EEVEE"
+    elif mode == "workbench":
+        sc.render.engine = "BLENDER_WORKBENCH"
+print("BLENDERQ_RANGE %d %d" % (sc.frame_start, sc.frame_end))
+if mode == "viewport":
+    bpy.ops.render.opengl(animation=True, view_context=False)
+    print("BLENDERQ_VIEWPORT_DONE")
+    bpy.ops.wm.quit_blender()
 '''
 
-# Blender 5.x log format is "Fra: 1 | Mem: ..." (space after the colon);
-# older builds print "Fra:1 ...". Accept both.
 FRA_RE = re.compile(r"Fra:\s*(\d+)")
 SAVED_RE = re.compile(r"Saved: '")
 RANGE_RE = re.compile(r"BLENDERQ_RANGE (\d+) (\d+)")
@@ -87,6 +101,11 @@ def build_cmd(job, worker_path, overrides):
     ov = [f"{k}={v}" for k, v in sorted(overrides.items())]
     # No --factory-startup: render jobs need the user preferences (Cycles
     # compute device). With it, Cycles silently falls back to CPU.
+    if overrides.get("mode") == "viewport":
+        # Viewport Render needs a real UI GL context: full Blender on a
+        # virtual display (no -b); the worker renders and quits.
+        return (["xvfb-run", "-a", "blender", "-noaudio", job.path,
+                 "-S", job.scene, "--python", worker_path, "--"] + ov)
     return (["blender", "-b", job.path,
              "-S", job.scene, "--python", worker_path, "-a", "--"] + ov)
 
