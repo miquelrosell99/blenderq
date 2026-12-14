@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blenderq"
-version = "1.1.0"
+version = "1.1.1"
 description = "Interactive terminal render queue for Blender shot folders"
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }

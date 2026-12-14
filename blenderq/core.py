@@ -32,7 +32,11 @@ if mode in ("viewport", "workbench"):
     except Exception: pass
     if mode == "viewport":
         sh.use_dof = True
+        sh.background_type = "VIEWPORT"
+        sh.background_color = (0.05, 0.05, 0.05)
 for sc in bpy.data.scenes:
+    if mode == "viewport":
+        sc.render.film_transparent = False
     if "res" in ov:
         sc.render.resolution_percentage = int(ov["res"])
     if "start" in ov:

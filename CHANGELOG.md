@@ -14,6 +14,11 @@ First public release.
 - Per-job logs at `<folder>/output/_render_logs/<scene>.log`.
 - Exit codes: 0 all done, 1 some failed/skipped, 2 usage error.
 
+## 1.1.1 — 2026-12-14
+
+- Viewport mode: flat 0.05 grey background (shading background_type VIEWPORT)
+  — previews render against the house carbón instead of the theme/world.
+
 ## 1.1.0 — 2026-12-14
 
 - `--engine cycles|eevee|workbench|viewport`: force a render mode per run.

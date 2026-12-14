@@ -51,7 +51,8 @@ Interactive keys (TTY mode):
   `Saved:` markers), so the bar, the frame count and the ETA are real.
 - **Render modes** (`--engine cycles|eevee|workbench|viewport`) force the
   mode for this run only. `viewport` is the OpenGL *View → Viewport Render
-  Animation* (solid shading, studio light, cavity, **DOF on**) running on a
+  Animation* (solid shading, studio light, cavity, **DOF on**, flat 0.05 grey
+  background — the house carbón) running on a
   virtual display (`xvfb-run`, full GUI session headless) — the fastest
   preview path; `workbench` is the Workbench render engine with the same
   clay shading. Omit `--engine` to keep each file's own engine.
