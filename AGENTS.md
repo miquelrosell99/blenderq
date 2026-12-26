@@ -2,15 +2,37 @@
 
 ## Architecture and technology stack
 
-Detected from project manifests: Python. Record the app's purpose, primary user flows, domain invariants, and deliberate architecture decisions here as they are established.
+Python >= 3.9, stdlib only (`curses` TUI, `argparse`, `subprocess`). Package
+`blenderq` with console script `blenderq = blenderq.cli:main`. One job per
+`.blend` file rendered in a crash-isolated `blender -b <file> -S <scene>
+--python-exit-code 1 --python <worker> -- k=v...` subprocess (no `-a`; no
+`--factory-startup` so Cycles keeps OPTIX/CUDA user prefs). `WORKER` loops
+frames itself via `render.render(write_still=True)` (or `render.opengl` in
+xvfb GUI for viewport) with explicit per-frame paths, in-memory overrides only
+— `.blend` files on disk are never modified. `run_job` reads stdout via a
+queue+reader thread for `--timeout`/skip responsiveness and verifies
+manifest files on disk (existence, size >100B, fresh mtime) before `done`.
 
 ## Project structure
 
-Top-level implementation directories currently present: `blenderq/`, `blenderq.egg-info/`. Keep this map focused on ownership and update it when boundaries change.
+- `blenderq/core.py` — `Job`, `discover()` (root `*.blend` plus Blender Studio
+  `project_files/pro/shots/**/*.blend`, mapping `NNN-anim` -> scene `NNN`,
+  sorted by scene/label), `parse_frame_spec`, `resolve_out_dir`, `WORKER`
+  (optional preflight, viewport shading overrides, per-frame loop, progress
+  JSON), `build_cmd`, `run_job` verification and process-group timeout handling.
+- `blenderq/cli.py` — argparse CLI, `--timeout` validation, per-job
+  `out_dir`/`timeout` assembly, `--logdir`, atomic `summary.json`.
+- `blenderq/tui.py` — curses task list and `--plain` serial fallback (prints
+  per-job errors). Keep `run_job(job, overrides, logdir, stop, skip, worker_path)`
+  signature compatible with `tui.py` callers.
 
 ## Build and verification commands
 
-- No verification command was detected from the manifest; record the real command before implementation.
+- Local install (user): `pipx install --force /home/miquelrosell/Proyectos/blenderq`
+- Dry-run on a shot folder:
+  `blenderq --folder "<project>" --dry-run`
+- Real 1-frame smoke test (writes to the scene's own render output or `--out-template`):
+  `blenderq --folder "<project>" --scenes 010 --frames 1-1 --plain --logdir /tmp/blenderq-smoke`
 
 <!-- fleet-workflow:start -->
 ## Fleet application workflow

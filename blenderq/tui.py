@@ -19,9 +19,10 @@ def run_plain(jobs, overrides, logdir, stop, skip, worker_path, run_job):
     for job in jobs:
         if stop.is_set():
             break
-        print(f"--- {job.scene} started", flush=True)
+        print(f"--- {job.label} started", flush=True)
         run_job(job, overrides, logdir, stop, skip, worker_path)
-        print(f"--- {job.scene} {job.status} ({job.done}/{job.total} frames)",
+        extra = f" ({job.error})" if job.error else ""
+        print(f"--- {job.label} {job.status} ({job.done}/{job.total} frames){extra}",
               flush=True)
         skip.clear()
 
@@ -56,7 +57,7 @@ def _curses_loop(stdscr, jobs, overrides, logdir, worker_path, run_job):
             width = max(10, w - 48)
             fill = int(width * min(1.0, j.done / max(1, j.total)))
             bar = "#" * fill + "-" * (width - fill)
-            line = (f"{i+1:>3} {j.scene:<12} {j.status:<8} "
+            line = (f"{i+1:>3} {j.label:<18} {j.status:<8} "
                     f"{j.done:>5}/{j.total:<5} [{bar}] {fmt_eta(j.eta)}")
             attr = curses.A_BOLD if j.status == "running" else curses.A_NORMAL
             if j.status == "failed":

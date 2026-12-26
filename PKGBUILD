@@ -1,6 +1,6 @@
 # Maintainer: Miquel Rosell <miquelrosell99@users.noreply.github.com>
 pkgname=blenderq
-pkgver=1.1.0
+pkgver=1.3.0
 pkgrel=1
 pkgdesc="Interactive terminal render queue for Blender shot folders"
 arch=('any')
